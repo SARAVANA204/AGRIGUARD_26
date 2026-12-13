@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AgriGuard — Smart Crop Monitoring</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#19592e" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <style>
     :root {
       --green-dark: #1b6535;
@@ -656,6 +659,9 @@
     // Load immediately, then keep checking every 2.5 seconds
     syncFromFirebase();
     setInterval(syncFromFirebase, 2500);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
   </script>
 </body>
 </html>
