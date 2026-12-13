@@ -1,11 +1,464 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AgriGuard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AgriGuard — Smart Crop Monitoring</title>
+  <style>
+    :root {
+      --green-dark: #1b6535;
+      --green-main: #2e8b47;
+      --green-light: #e7f6ec;
+      --lime: #7cb342;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --bg: #f2f5f3;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #dfe6e2; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 92px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+    }
+
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Headers */
+    .hero-header {
+      background: linear-gradient(135deg, #257a41, #19592e);
+      color: #fff;
+      padding: 24px 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hero-sub { font-size: 13px; opacity: 0.9; }
+    .hero-title { font-size: 23px; font-weight: 700; margin: 2px 0 6px; }
+    .hero-loc { font-size: 12px; opacity: 0.9; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.6);
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px;
+    }
+
+    .page-header { padding: 20px 18px 8px; }
+    .page-header h2 { font-size: 20px; font-weight: 700; }
+    .page-header p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Cards & Utilities */
+    .content { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      border: 1px solid #eef1ef;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+    /* Health Score Row */
+    .health-grid { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+    .ring-wrap { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
+    .ring-label {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+    }
+    .ring-score { font-size: 28px; font-weight: 800; line-height: 1; }
+    .ring-of { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .ring-tag { font-size: 10px; font-weight: 700; color: var(--green-main); margin-top: 2px; }
+
+    .metrics { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .metric-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .metric-row span:first-child { color: var(--muted); }
+    .metric-row span:last-child { font-weight: 700; }
+    .bar-track { width: 100%; height: 6px; background: #e5ebe7; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--green-main); }
+
+    /* Rover Dark Card */
+    .rover-card {
+      background: #101926;
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .rover-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .rover-name { font-size: 15px; font-weight: 700; }
+    .rover-status { font-size: 12px; color: #4ade80; margin-top: 3px; }
+    .rover-bat { font-size: 13px; font-weight: 700; color: #facc15; text-align: right; }
+    .rover-time { font-size: 11px; color: #9ca3af; margin-top: 3px; }
+    .rover-track { width: 100%; height: 5px; background: #263347; border-radius: 99px; margin-top: 14px; overflow: hidden; }
+    .rover-fill { width: 72%; height: 100%; background: #22c55e; border-radius: 99px; }
+
+    /* Zone Rows */
+    .zone-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .zone-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px solid #f1f5f3; cursor: pointer;
+    }
+    .zone-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .zone-left { display: flex; align-items: center; gap: 12px; }
+    .zone-badge {
+      width: 32px; height: 32px; border-radius: 9px; color: #fff;
+      font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center;
+    }
+    .pill {
+      font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-green { background: var(--green-light); color: var(--green-dark); }
+    .pill-lime { background: #f1f8e9; color: #558b2f; }
+    .pill-amber { background: var(--amber-bg); color: #b45309; }
+    .pill-red { background: var(--red-bg); color: var(--red); }
+
+    /* Crop Footer Strip */
+    .crop-strip { display: flex; align-items: center; gap: 12px; }
+    .crop-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: #fef9c3;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+
+    /* Field Map */
+    .field-map-box { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .map-zone {
+      border-radius: 12px; padding: 18px 12px; text-align: center;
+      position: relative; z-index: 1;
+    }
+    .map-zone strong { display: block; font-size: 15px; }
+    .map-zone span { font-size: 11.5px; font-weight: 600; }
+    .rover-tag {
+      position: absolute; left: 26%; bottom: 20%; z-index: 3;
+      background: #111827; color: #fff; font-size: 10.5px; font-weight: 700;
+      padding: 4px 9px; border-radius: 99px; display: flex; align-items: center; gap: 5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+    .rover-dot { width: 7px; height: 7px; border-radius: 50%; background: #3b82f6; }
+    .map-legend { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding-top: 4px; }
+
+    /* Moisture & Irrigation */
+    .moisture-item { margin-bottom: 12px; }
+    .moisture-item:last-child { margin-bottom: 0; }
+    .moisture-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; }
+
+    /* Disease Tab */
+    .cam-banner {
+      background: linear-gradient(160deg, #2d5a27, #4a7c32 55%, #8a8632);
+      border-radius: 14px; padding: 14px; color: #fff; position: relative; min-height: 140px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cam-badge {
+      align-self: flex-end; background: rgba(0,0,0,0.55); padding: 4px 10px;
+      border-radius: 99px; font-size: 11px; font-weight: 600;
+    }
+    .cam-alert-title { font-size: 15px; font-weight: 700; }
+    .cam-alert-sub { font-size: 11.5px; opacity: 0.9; margin-top: 2px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-box { background: #f8faf9; border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
+    .mini-label { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.4px; }
+    .mini-val { font-size: 13px; font-weight: 700; margin-top: 4px; }
+
+    .spec-row { margin-top: 12px; }
+    .spec-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+    .spec-vals { font-size: 11.5px; color: var(--muted); }
+    .prediction-box {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px;
+    }
+    .prediction-box strong { color: #b45309; font-size: 15px; display: block; margin-top: 3px; }
+    .prediction-box p { font-size: 12px; color: #78350f; margin-top: 4px; line-height: 1.4; }
+
+    /* Alerts Tab */
+    .alert-card { border-radius: 14px; padding: 14px; margin-top: 10px; }
+    .alert-critical { background: #fff5f5; border: 1px solid #fecaca; }
+    .alert-medium { background: #fffbeb; border: 1px solid #fde68a; }
+    .alert-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .alert-head strong { font-size: 14px; }
+    .alert-head span { font-size: 11px; color: var(--muted); }
+    .alert-body { font-size: 12.5px; color: #374151; line-height: 1.45; }
+    .alert-action {
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.06);
+      font-size: 12px; font-weight: 600; color: #1f2937;
+    }
+    .section-tag {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.5px; margin-top: 6px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 430px;
+      background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 8px 6px 12px; z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer; position: relative; min-width: 60px;
+    }
+    .nav-btn.active { color: var(--green-dark); }
+    .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-disease {
+      width: 50px; height: 50px; border-radius: 50%; background: var(--green-main);
+      color: #fff !important; margin-top: -22px; justify-content: center;
+      box-shadow: 0 6px 16px rgba(46,139,71,0.38);
+    }
+    .nav-disease.active { background: var(--green-dark); }
+    .badge-count {
+      position: absolute; top: -2px; right: 12px; background: var(--red); color: #fff;
+      font-size: 10px; font-weight: 700; width: 17px; height: 17px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+  </style>
 </head>
-<body style="font-family: sans-serif; text-align: center; padding: 50px; background: #f4f7f5;">
-  <h1 style="color: #2e7d32;">AgriGuard is Live</h1>
-  <p>Step 2 complete. Ready to build the real dashboard.</p>
-</body>
-</html>
+<body>
+  <div class="app-shell">
+
+    <!-- SCREEN 1: HOME -->
+    <section id="screen-home" class="screen active">
+      <div class="hero-header">
+        <div>
+          <div class="hero-sub">Good morning,</div>
+          <div class="hero-title" id="farmer-name"></div>
+          <div class="hero-loc" id="farm-location"></div>
+        </div>
+        <div class="avatar" id="farmer-initial"></div>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <div class="card-title">Overall Crop Health</div>
+          <div class="health-grid">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120" width="112" height="112">
+                <circle cx="60" cy="60" r="50" stroke="#e5ebe7" stroke-width="10" fill="none" />
+                <circle id="health-ring" cx="60" cy="60" r="50" stroke="#2e8b47" stroke-width="10" fill="none"
+                  stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="50" transform="rotate(-90 60 60)" />
+              </svg>
+              <div class="ring-label">
+                <span class="ring-score" id="health-score"></span>
+                <span class="ring-of">out of 100</span>
+                <span class="ring-tag" id="health-label"></span>
+              </div>
+            </div>
+            <div class="metrics">
+              <div>
+                <div class="metric-row"><span>Field Coverage</span><span id="field-cov"></span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:92%"></div></div>
+              </div>
+              <div>
+                <div class="metric-row"><span>Zones Healthy</span><span id="zones-healthy"></span></div>
+                <div class="bar-track"><div class="bar-fill" id="zones-bar" style="width:50%"></div></div>
+              </div>
+              <div>
+                <div class="metric-row"><span>Season Progress</span><span id="season-day"></span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:38%; background:#7cb342"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rover-card">
+          <div class="rover-top">
+            <div>
+              <div class="rover-name">AgriGuard Rover</div>
+              <div class="rover-status" id="rover-status"></div>
+            </div>
+            <div>
+              <div class="rover-bat" id="rover-battery"></div>
+              <div class="rover-time" id="rover-last-scan"></div>
+            </div>
+          </div>
+          <div class="rover-track"><div class="rover-fill"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Zone Health Status</div>
+          <div class="zone-list" id="home-zone-list"></div>
+        </div>
+
+        <div class="card crop-strip">
+          <div class="crop-icon">🌾</div>
+          <div>
+            <div class="card-title" style="margin:0" id="crop-season"></div>
+            <div class="card-sub" style="margin:2px 0 0" id="crop-dates"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: FIELD -->
+    <section id="screen-field" class="screen">
+      <div class="page-header">
+        <h2>Field Overview</h2>
+        <p>Live zone status & distributed Soil Node readings</p>
+      </div>
+      <div class="content">
+        <div class="card">
+          <div class="card-title">Field Map</div>
+          <div class="field-map-box" id="field-map-grid"></div>
+          <div class="map-legend">
+            <span>🟢 Healthy</span>
+            <span>🟡 Moderate / Water</span>
+            <span>🟠 Attention</span>
+            <span>--- Cable Path</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Soil Moisture</div>
+          <div class="card-sub">Soil Node readings (wireless ground nodes)</div>
+          <div id="moisture-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Irrigation Status</div>
+          <div class="card-sub">Water deficit calculated per zone</div>
+          <div id="irrigation-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: DISEASE -->
+    <section id="screen-disease" class="screen">
+      <div class="page-header">
+        <h2>Disease Prediction</h2>
+        <p>AI-assisted NoIR + AS7341 spectral crop analysis</p>
+      </div>
+      <div class="content">
+        <div class="cam-banner">
+          <div class="cam-badge">● AI Camera Active</div>
+          <div>
+            <div class="cam-alert-title">⚠️ Abnormal leaf pattern detected</div>
+            <div class="cam-alert-sub" id="disease-meta"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="mini-box">
+            <div class="mini-label">CROP DETECTED</div>
+            <div class="mini-val">Rice (Oryza sativa) · ADT 53</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">GROWTH STAGE</div>
+            <div class="mini-val">Tillering (Day 47)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="card-title" style="margin:0">AS7341 Spectral Analysis</div>
+              <div class="card-sub" style="margin:2px 0 0">Measured vs. healthy rice reference</div>
+            </div>
+            <span class="pill pill-amber">ANOMALY</span>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div class="metric-row">
+              <span>Overall Spectral Match</span>
+              <span style="color:var(--amber)">38% (Threshold: 80%)</span>
+            </div>
+            <div class="bar-track" style="height:8px;">
+              <div class="bar-fill" style="width:38%; background:var(--amber)"></div>
+            </div>
+          </div>
+
+          <div id="spectral-channels"></div>
+        </div>
+
+        <div class="prediction-box">
+          <div class="mini-label" style="color:#92400e">AI FUSION PREDICTION</div>
+          <strong>Likely Nitrogen Deficiency</strong>
+          <p>Elevated 680nm Red reflectance + reduced 910nm NIR paired with Soil Node C reading (35% moisture) indicates early chlorophyll stress.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: ALERTS -->
+    <section id="screen-alerts" class="screen">
+      <div class="hero-header" style="padding:20px;">
+        <div>
+          <div class="hero-title" style="margin:0; font-size:21px;">Alerts</div>
+          <div class="hero-sub">AgriGuard monitoring · Live</div>
+        </div>
+        <span class="pill pill-green" style="background:rgba(255,255,255,0.2); color:#fff;">Unit #01</span>
+      </div>
+
+      <div class="content">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="font-size:14.5px;">Ramesh Kumar</strong>
+            <div style="font-size:12px; color:var(--muted);">Green Valley Farm · Rice ADT 53</div>
+          </div>
+          <span class="pill pill-green">● Active</span>
+        </div>
+
+        <div class="section-tag" style="color:var(--red);">
+          <span>● CRITICAL</span>
+          <span class="pill pill-red">📞 Automated call triggered</span>
+        </div>
+        <div class="alert-card alert-critical">
+          <div class="alert-head">
+            <strong>Crop Stress Detected</strong>
+            <span>14 min ago</span>
+          </div>
+          <div class="alert-body">
+            NoIR camera flagged abnormal yellowing in Zone C. Close-range AS7341 spectral scan confirmed chlorophyll drop consistent with nutrient stress.
+          </div>
+          <div class="alert-action">📍 Zone C — Field inspection & top-dressing check recommended.</div>
+        </div>
+
+        <div class="section-tag" style="color:var(--amber); margin-top:8px;">
+          <span>● MEDIUM</span>
+          <span class="pill pill-amber">🔔 Notification sent</span>
+        </div>
+        <div class="alert-card alert-medium">
+          <div class="alert-head">
+            <strong>Low Soil Moisture</strong>
+            <span>1h 12m ago</span>
+          </div>
+          <div class="alert-body">
+            Wireless Soil Node A reported 28% moisture (40% water deficit below optimal tillering level).
+          </div>
+          <div class="alert-action">📍 Zone A — Schedule irrigation for this span.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('home', this)">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        Home
+      </button>
+      <button class="nav-btn" onclick="switchTab('field', this)">
+        <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>
+        Field
+      </button>
+      <button class="nav-btn nav-disease" onclick="switchTab('disease', this)" title="Disease Analysis">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+      </button>
+      <button class="nav-btn" onclick="switchTab('alerts', this)">
+        <span class="badge-count" id="alert-badge">2</span>
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Alerts
+      </button>
+    <
