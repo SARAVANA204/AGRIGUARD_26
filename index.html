@@ -42,7 +42,7 @@
     .hero-header {
       background: linear-gradient(135deg, #257a41, #19592e);
       color: #fff;
-      padding: 24px 20px 28px;
+      padding: 22px 20px 26px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -50,12 +50,16 @@
     .hero-sub { font-size: 13px; opacity: 0.9; }
     .hero-title { font-size: 23px; font-weight: 700; margin: 2px 0 6px; }
     .hero-loc { font-size: 12px; opacity: 0.9; }
+    .live-pill {
+      display: inline-block; margin-top: 8px; font-size: 10.5px; font-weight: 700;
+      background: rgba(255,255,255,0.18); padding: 3px 9px; border-radius: 99px;
+    }
     .avatar {
       width: 42px; height: 42px; border-radius: 50%;
       border: 1.5px solid rgba(255,255,255,0.6);
       background: rgba(255,255,255,0.15);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 16px;
+      font-weight: 700; font-size: 16px; flex-shrink: 0;
     }
 
     .page-header { padding: 20px 18px 8px; }
@@ -90,22 +94,17 @@
     .metric-row span:first-child { color: var(--muted); }
     .metric-row span:last-child { font-weight: 700; }
     .bar-track { width: 100%; height: 6px; background: #e5ebe7; border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; background: var(--green-main); }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--green-main); transition: width 0.4s ease; }
 
     /* Rover Dark Card */
-    .rover-card {
-      background: #101926;
-      color: #fff;
-      border-radius: 16px;
-      padding: 16px;
-    }
+    .rover-card { background: #101926; color: #fff; border-radius: 16px; padding: 16px; }
     .rover-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .rover-name { font-size: 15px; font-weight: 700; }
     .rover-status { font-size: 12px; color: #4ade80; margin-top: 3px; }
     .rover-bat { font-size: 13px; font-weight: 700; color: #facc15; text-align: right; }
     .rover-time { font-size: 11px; color: #9ca3af; margin-top: 3px; }
     .rover-track { width: 100%; height: 5px; background: #263347; border-radius: 99px; margin-top: 14px; overflow: hidden; }
-    .rover-fill { width: 72%; height: 100%; background: #22c55e; border-radius: 99px; }
+    .rover-fill { height: 100%; background: #22c55e; border-radius: 99px; transition: width 0.4s ease; }
 
     /* Zone Rows */
     .zone-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
@@ -137,17 +136,14 @@
 
     /* Field Map */
     .field-map-box { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-    .map-zone {
-      border-radius: 12px; padding: 18px 12px; text-align: center;
-      position: relative; z-index: 1;
-    }
+    .map-zone { border-radius: 12px; padding: 20px 12px; text-align: center; position: relative; }
     .map-zone strong { display: block; font-size: 15px; }
     .map-zone span { font-size: 11.5px; font-weight: 600; }
     .rover-tag {
-      position: absolute; left: 26%; bottom: 20%; z-index: 3;
+      position: absolute; z-index: 3;
       background: #111827; color: #fff; font-size: 10.5px; font-weight: 700;
       padding: 4px 9px; border-radius: 99px; display: flex; align-items: center; gap: 5px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25); transition: all 0.5s ease;
     }
     .rover-dot { width: 7px; height: 7px; border-radius: 50%; background: #3b82f6; }
     .map-legend { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding-top: 4px; }
@@ -160,7 +156,7 @@
     /* Disease Tab */
     .cam-banner {
       background: linear-gradient(160deg, #2d5a27, #4a7c32 55%, #8a8632);
-      border-radius: 14px; padding: 14px; color: #fff; position: relative; min-height: 140px;
+      border-radius: 14px; padding: 14px; color: #fff; min-height: 140px;
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .cam-badge {
@@ -178,9 +174,7 @@
     .spec-row { margin-top: 12px; }
     .spec-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
     .spec-vals { font-size: 11.5px; color: var(--muted); }
-    .prediction-box {
-      background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px;
-    }
+    .prediction-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px; }
     .prediction-box strong { color: #b45309; font-size: 15px; display: block; margin-top: 3px; }
     .prediction-box p { font-size: 12px; color: #78350f; margin-top: 4px; line-height: 1.4; }
 
@@ -195,10 +189,6 @@
     .alert-action {
       margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.06);
       font-size: 12px; font-weight: 600; color: #1f2937;
-    }
-    .section-tag {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11.5px; font-weight: 800; letter-spacing: 0.5px; margin-top: 6px;
     }
 
     /* Bottom Navigation */
@@ -236,10 +226,11 @@
       <div class="hero-header">
         <div>
           <div class="hero-sub">Good morning,</div>
-          <div class="hero-title" id="farmer-name"></div>
+          <div class="hero-title" id="farmer-name">Loading...</div>
           <div class="hero-loc" id="farm-location"></div>
+          <div class="live-pill" id="sync-status">● Connecting to Firebase...</div>
         </div>
-        <div class="avatar" id="farmer-initial"></div>
+        <div class="avatar" id="farmer-initial">R</div>
       </div>
 
       <div class="content">
@@ -253,22 +244,22 @@
                   stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="50" transform="rotate(-90 60 60)" />
               </svg>
               <div class="ring-label">
-                <span class="ring-score" id="health-score"></span>
+                <span class="ring-score" id="health-score">--</span>
                 <span class="ring-of">out of 100</span>
                 <span class="ring-tag" id="health-label"></span>
               </div>
             </div>
             <div class="metrics">
               <div>
-                <div class="metric-row"><span>Field Coverage</span><span id="field-cov"></span></div>
-                <div class="bar-track"><div class="bar-fill" style="width:92%"></div></div>
+                <div class="metric-row"><span>Field Coverage</span><span id="field-cov">--</span></div>
+                <div class="bar-track"><div class="bar-fill" id="cov-bar" style="width:92%"></div></div>
               </div>
               <div>
-                <div class="metric-row"><span>Zones Healthy</span><span id="zones-healthy"></span></div>
+                <div class="metric-row"><span>Zones Healthy</span><span id="zones-healthy">--</span></div>
                 <div class="bar-track"><div class="bar-fill" id="zones-bar" style="width:50%"></div></div>
               </div>
               <div>
-                <div class="metric-row"><span>Season Progress</span><span id="season-day"></span></div>
+                <div class="metric-row"><span>Season Progress</span><span id="season-day">--</span></div>
                 <div class="bar-track"><div class="bar-fill" style="width:38%; background:#7cb342"></div></div>
               </div>
             </div>
@@ -286,7 +277,7 @@
               <div class="rover-time" id="rover-last-scan"></div>
             </div>
           </div>
-          <div class="rover-track"><div class="rover-fill"></div></div>
+          <div class="rover-track"><div class="rover-fill" id="rover-bar" style="width:78%"></div></div>
         </div>
 
         <div class="card">
@@ -316,9 +307,8 @@
           <div class="field-map-box" id="field-map-grid"></div>
           <div class="map-legend">
             <span>🟢 Healthy</span>
-            <span>🟡 Moderate / Water</span>
-            <span>🟠 Attention</span>
-            <span>--- Cable Path</span>
+            <span>🟡 Moderate</span>
+            <span>🔴 Attention</span>
           </div>
         </div>
 
@@ -346,7 +336,7 @@
         <div class="cam-banner">
           <div class="cam-badge">● AI Camera Active</div>
           <div>
-            <div class="cam-alert-title">⚠️ Abnormal leaf pattern detected</div>
+            <div class="cam-alert-title" id="disease-headline">⚠️ Abnormal leaf pattern detected</div>
             <div class="cam-alert-sub" id="disease-meta"></div>
           </div>
         </div>
@@ -368,16 +358,16 @@
               <div class="card-title" style="margin:0">AS7341 Spectral Analysis</div>
               <div class="card-sub" style="margin:2px 0 0">Measured vs. healthy rice reference</div>
             </div>
-            <span class="pill pill-amber">ANOMALY</span>
+            <span class="pill pill-amber" id="spectral-badge">ANOMALY</span>
           </div>
 
           <div style="margin-top:14px;">
             <div class="metric-row">
               <span>Overall Spectral Match</span>
-              <span style="color:var(--amber)">38% (Threshold: 80%)</span>
+              <span id="spectral-match-text" style="color:var(--amber)">38% (Threshold: 80%)</span>
             </div>
             <div class="bar-track" style="height:8px;">
-              <div class="bar-fill" style="width:38%; background:var(--amber)"></div>
+              <div class="bar-fill" id="spectral-match-bar" style="width:38%; background:var(--amber)"></div>
             </div>
           </div>
 
@@ -386,8 +376,8 @@
 
         <div class="prediction-box">
           <div class="mini-label" style="color:#92400e">AI FUSION PREDICTION</div>
-          <strong>Likely Nitrogen Deficiency</strong>
-          <p>Elevated 680nm Red reflectance + reduced 910nm NIR paired with Soil Node C reading (35% moisture) indicates early chlorophyll stress.</p>
+          <strong id="disease-prediction">Likely Nitrogen Deficiency</strong>
+          <p id="disease-detail"></p>
         </div>
       </div>
     </section>
@@ -405,41 +395,13 @@
       <div class="content">
         <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <strong style="font-size:14.5px;">Ramesh Kumar</strong>
+            <strong style="font-size:14.5px;" id="alerts-farmer">Ramesh Kumar</strong>
             <div style="font-size:12px; color:var(--muted);">Green Valley Farm · Rice ADT 53</div>
           </div>
           <span class="pill pill-green">● Active</span>
         </div>
 
-        <div class="section-tag" style="color:var(--red);">
-          <span>● CRITICAL</span>
-          <span class="pill pill-red">📞 Automated call triggered</span>
-        </div>
-        <div class="alert-card alert-critical">
-          <div class="alert-head">
-            <strong>Crop Stress Detected</strong>
-            <span>14 min ago</span>
-          </div>
-          <div class="alert-body">
-            NoIR camera flagged abnormal yellowing in Zone C. Close-range AS7341 spectral scan confirmed chlorophyll drop consistent with nutrient stress.
-          </div>
-          <div class="alert-action">📍 Zone C — Field inspection & top-dressing check recommended.</div>
-        </div>
-
-        <div class="section-tag" style="color:var(--amber); margin-top:8px;">
-          <span>● MEDIUM</span>
-          <span class="pill pill-amber">🔔 Notification sent</span>
-        </div>
-        <div class="alert-card alert-medium">
-          <div class="alert-head">
-            <strong>Low Soil Moisture</strong>
-            <span>1h 12m ago</span>
-          </div>
-          <div class="alert-body">
-            Wireless Soil Node A reported 28% moisture (40% water deficit below optimal tillering level).
-          </div>
-          <div class="alert-action">📍 Zone A — Schedule irrigation for this span.</div>
-        </div>
+        <div id="alerts-container"></div>
       </div>
     </section>
 
@@ -461,4 +423,239 @@
         <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         Alerts
       </button>
-    <
+    </nav>
+  </div>
+
+  <script>
+    // Your live Firebase Realtime Database address
+    const DB_URL = "https://agriguard-26-default-rtdb.asia-southeast1.firebasedatabase.app/farm.json";
+
+    // Default starter data (auto-uploaded if Firebase is currently empty)
+    const defaultFarmData = {
+      farmer: "Ramesh Kumar",
+      location: "Green Valley Farm · Thanjavur, Tamil Nadu",
+      crop: "Rice ADT 53 · Samba Season",
+      dates: "Sown Jul 20 2026 · Harvest est. Jan 2027",
+      healthScore: 84,
+      healthLabel: "GOOD",
+      coverage: 92,
+      seasonDay: "Day 47",
+      rover: {
+        status: "Active · Inspecting Zone C",
+        battery: 78,
+        lastScan: "Just now",
+        activeZone: "C"
+      },
+      zones: [
+        { id: "A", status: "Low Moisture", level: "amber", badgeColor: "#d97706", moisture: 28, deficit: 40, note: "Low" },
+        { id: "B", status: "Good", level: "lime", badgeColor: "#7cb342", moisture: 48, deficit: 0, note: "Moderate" },
+        { id: "C", status: "Attention Required", level: "red", badgeColor: "#dc2626", moisture: 35, deficit: 25, note: "Low" },
+        { id: "D", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 62, deficit: 0, note: "Optimal" }
+      ],
+      disease: {
+        zone: "Zone C · Section 2",
+        matchPercent: 38,
+        prediction: "Likely Nitrogen Deficiency",
+        detail: "Elevated 680nm Red reflectance + reduced 910nm NIR paired with Soil Node C reading (35% moisture) indicates early chlorophyll stress.",
+        spectral: [
+          { name: "F1 – 415nm (Violet)", ref: 0.18, val: 0.12, note: "Below ref", pct: 35, color: "#3b82f6" },
+          { name: "F5 – 555nm (Green)", ref: 0.38, val: 0.31, note: "Below ref", pct: 62, color: "#22c55e" },
+          { name: "F8 – 680nm (Red)", ref: 0.06, val: 0.08, note: "Above ref", pct: 75, color: "#ef4444" },
+          { name: "NIR – 910nm (Near-IR)", ref: 0.58, val: 0.44, note: "Below ref", pct: 55, color: "#f59e0b" }
+        ]
+      },
+      alerts: [
+        {
+          severity: "critical",
+          title: "Crop Stress Detected",
+          time: "14 min ago",
+          badge: "📞 Automated call triggered",
+          body: "NoIR camera flagged abnormal yellowing in Zone C. Close-range AS7341 spectral scan confirmed chlorophyll drop consistent with nutrient stress.",
+          action: "📍 Zone C — Field inspection & top-dressing check recommended."
+        },
+        {
+          severity: "medium",
+          title: "Low Soil Moisture",
+          time: "1h 12m ago",
+          badge: "🔔 Notification sent",
+          body: "Wireless Soil Node A reported 28% moisture (40% water deficit below optimal tillering level).",
+          action: "📍 Zone A — Schedule irrigation for this span."
+        }
+      ]
+    };
+
+    const toList = (v) => Array.isArray(v) ? v : (v ? Object.values(v) : []);
+
+    function renderApp(data) {
+      const zones = toList(data.zones);
+      const alerts = toList(data.alerts);
+      const spectral = toList(data.disease && data.disease.spectral);
+
+      // Home Header & Crop Info
+      document.getElementById("farmer-name").textContent = data.farmer;
+      document.getElementById("alerts-farmer").textContent = data.farmer;
+      document.getElementById("farmer-initial").textContent = (data.farmer || "R")[0].toUpperCase();
+      document.getElementById("farm-location").textContent = "📍 " + data.location;
+      document.getElementById("crop-season").textContent = data.crop;
+      document.getElementById("crop-dates").textContent = data.dates;
+
+      // Dynamic Health Ring
+      const score = Number(data.healthScore) || 0;
+      const ring = document.getElementById("health-ring");
+      ring.style.strokeDashoffset = 314 * (1 - Math.min(100, Math.max(0, score)) / 100);
+      ring.style.stroke = score >= 75 ? "#2e8b47" : score >= 50 ? "#d97706" : "#dc2626";
+      document.getElementById("health-score").textContent = score;
+      document.getElementById("health-label").textContent = data.healthLabel || (score >= 75 ? "GOOD" : "ALERT");
+
+      // Coverage & Healthy Zone Count
+      document.getElementById("field-cov").textContent = data.coverage + "%";
+      document.getElementById("cov-bar").style.width = data.coverage + "%";
+      document.getElementById("season-day").textContent = data.seasonDay;
+
+      const healthyCount = zones.filter(z => z.level === "green" || z.level === "lime").length;
+      document.getElementById("zones-healthy").textContent = healthyCount + " / " + zones.length;
+      document.getElementById("zones-bar").style.width = (zones.length ? (healthyCount / zones.length) * 100 : 0) + "%";
+
+      // Rover
+      document.getElementById("rover-status").textContent = "● " + data.rover.status;
+      document.getElementById("rover-battery").textContent = "⚡ " + data.rover.battery + "%";
+      document.getElementById("rover-last-scan").textContent = data.rover.lastScan;
+      document.getElementById("rover-bar").style.width = data.rover.battery + "%";
+
+      // Home Zone List
+      document.getElementById("home-zone-list").innerHTML = zones.map(z => `
+        <div class="zone-row" onclick="switchTab('field', document.querySelectorAll('.nav-btn')[1])">
+          <div class="zone-left">
+            <div class="zone-badge" style="background:${z.badgeColor}">${z.id}</div>
+            <strong>Zone ${z.id}</strong>
+          </div>
+          <span class="pill pill-${z.level}">● ${z.status}</span>
+        </div>
+      `).join("");
+
+      // Field Map Grid + Moving Rover Position
+      const mapColors = { green: "#dcfce7", lime: "#ecfccb", amber: "#fef3c7", red: "#fee2e2" };
+      const mapText = { green: "#166534", lime: "#4d7c0f", amber: "#b45309", red: "#b91c1c" };
+      const roverPos = {
+        A: "top: 12%; left: 10%;",
+        B: "top: 12%; left: 58%;",
+        C: "top: 64%; left: 10%;",
+        D: "top: 64%; left: 58%;"
+      };
+      const posStyle = roverPos[data.rover.activeZone] || roverPos.C;
+      document.getElementById("field-map-grid").innerHTML = zones.map(z => `
+        <div class="map-zone" style="background:${mapColors[z.level] || '#dcfce7'}; color:${mapText[z.level] || '#166534'}">
+          <strong>Zone ${z.id}</strong>
+          <span>${z.status}</span>
+        </div>
+      `).join("") + `<div class="rover-tag" style="${posStyle}"><span class="rover-dot"></span> Rover · Zone ${data.rover.activeZone}</div>`;
+
+      // Soil Moisture List
+      document.getElementById("moisture-list").innerHTML = zones.map(z => {
+        const barCol = z.moisture < 36 ? "#dc2626" : z.moisture < 55 ? "#d97706" : "#2e8b47";
+        return `
+          <div class="moisture-item">
+            <div class="moisture-head">
+              <strong>Zone ${z.id}</strong>
+              <span><strong>${z.moisture}%</strong> <span class="pill pill-${z.level}">${z.note}</span></span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${z.moisture}%; background:${barCol}"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      // Irrigation Deficit List
+      const needsWater = zones.filter(z => Number(z.deficit) > 0);
+      document.getElementById("irrigation-list").innerHTML = needsWater.length
+        ? needsWater.map(z => `
+            <div class="moisture-item">
+              <div class="moisture-head">
+                <strong>Zone ${z.id}</strong>
+                <span class="pill pill-red">${z.deficit}% water needed</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${z.moisture}%; background:#dc2626"></div></div>
+              <div style="display:flex; justify-content:space-between; font-size:11px; color:#6b7280; margin-top:4px;">
+                <span>Current: ${z.moisture}%</span>
+                <span style="color:#dc2626">Deficit: ${z.deficit}%</span>
+              </div>
+            </div>
+          `).join("")
+        : `<p style="font-size:13px; color:#2e8b47; font-weight:600;">All zones have optimal moisture.</p>`;
+
+      // Disease Tab
+      if (data.disease) {
+        const m = Number(data.disease.matchPercent) || 0;
+        document.getElementById("disease-meta").textContent = data.disease.zone + " · Live Spectral Scan";
+        document.getElementById("spectral-match-text").textContent = m + "% (Threshold: 80%)";
+        document.getElementById("spectral-match-bar").style.width = m + "%";
+        document.getElementById("spectral-badge").textContent = m < 80 ? "ANOMALY" : "HEALTHY";
+        document.getElementById("disease-prediction").textContent = data.disease.prediction;
+        document.getElementById("disease-detail").textContent = data.disease.detail;
+        document.getElementById("spectral-channels").innerHTML = spectral.map(ch => `
+          <div class="spec-row">
+            <div class="spec-head">
+              <strong>${ch.name}</strong>
+              <span class="spec-vals">Ref: ${ch.ref} · <strong>${ch.val}</strong> (${ch.note})</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${ch.pct}%; background:${ch.color}"></div></div>
+          </div>
+        `).join("");
+      }
+
+      // Alerts Tab
+      document.getElementById("alert-badge").textContent = alerts.length;
+      document.getElementById("alerts-container").innerHTML = alerts.map(a => `
+        <div class="alert-card alert-${a.severity === 'critical' ? 'critical' : 'medium'}">
+          <div class="alert-head">
+            <strong>${a.title}</strong>
+            <span>${a.time}</span>
+          </div>
+          <div style="margin-bottom:8px;">
+            <span class="pill pill-${a.severity === 'critical' ? 'red' : 'amber'}">${a.badge}</span>
+          </div>
+          <div class="alert-body">${a.body}</div>
+          <div class="alert-action">${a.action}</div>
+        </div>
+      `).join("");
+    }
+
+    async function syncFromFirebase() {
+      const badge = document.getElementById("sync-status");
+      try {
+        const res = await fetch(DB_URL);
+        if (!res.ok) throw new Error("DB error");
+        const data = await res.json();
+
+        if (!data) {
+          // Database is empty — seed it automatically!
+          await fetch(DB_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(defaultFarmData)
+          });
+          renderApp(defaultFarmData);
+          badge.textContent = "● Live · Database Seeded";
+        } else {
+          renderApp(data);
+          badge.textContent = "● Live · Synced with Firebase";
+        }
+      } catch (err) {
+        renderApp(defaultFarmData);
+        badge.textContent = "● Offline Preview Mode";
+      }
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + tabName).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    // Load immediately, then keep checking every 2.5 seconds
+    syncFromFirebase();
+    setInterval(syncFromFirebase, 2500);
+  </script>
+</body>
+</html>
