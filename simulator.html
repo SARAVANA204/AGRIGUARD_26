@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriGuard — Virtual Rover Simulator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0b1120; color: #e2e8f0; min-height: 100vh; padding: 28px 18px; display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 16px; }
+
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 14px; }
+    .header h1 { font-size: 20px; color: #4ade80; }
+    .header p { font-size: 12.5px; color: #94a3b8; margin-top: 3px; }
+    .status-pill { font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 99px; background: #14532d; color: #86efac; }
+
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 16px; }
+    .card h2 { font-size: 14px; color: #f8fafc; margin-bottom: 4px; }
+    .card p { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      border: none; border-radius: 10px; padding: 12px 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: transform 0.1s ease, opacity 0.15s ease; color: #fff; text-align: left;
+    }
+    button:active { transform: scale(0.98); }
+    button:hover { opacity: 0.92; }
+    .btn-patrol { background: #2563eb; grid-column: span 2; text-align: center; font-size: 14px; }
+    .btn-patrol.running { background: #dc2626; }
+    .btn-green { background: #15803d; }
+    .btn-amber { background: #b45309; }
+    .btn-red { background: #b91c1c; }
+    .btn-purple { background: #6d28d9; }
+
+    .zone-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .zone-btn { background: #1e293b; text-align: center; border: 1px solid #334155; }
+    .zone-btn:hover { background: #334155; }
+
+    .log-box {
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+      color: #38bdf8; max-height: 170px; overflow-y: auto; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>🤖 AgriGuard Virtual Rover</h1>
+        <p>Hardware Simulator → Sends live telemetry to your Firebase cloud</p>
+      </div>
+      <div class="status-pill" id="conn-pill">● Ready</div>
+    </div>
+
+    <div class="card">
+      <h2>1. Autonomous Cable Patrol</h2>
+      <p>Automatically moves the rover across Zones A → B → C → D every 3.5 seconds while reading virtual Soil Nodes.</p>
+      <div class="btn-grid">
+        <button class="btn-patrol" id="patrol-btn" onclick="togglePatrol()">▶ Start Auto-Patrol</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Move Rover Manually</h2>
+      <p>Open the <strong>Field</strong> tab on your phone and tap a zone to watch the rover move along the cable.</p>
+      <div class="zone-btns">
+        <button class="zone-btn" onclick="moveRover('A')">Zone A</button>
+        <button class="zone-btn" onclick="moveRover('B')">Zone B</button>
+        <button class="zone-btn" onclick="moveRover('C')">Zone C</button>
+        <button class="zone-btn" onclick="moveRover('D')">Zone D</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Trigger Live Field Scenarios</h2>
+      <p>Test how your phone app reacts when the NoIR camera, AS7341 spectral sensor, or Soil Nodes detect an issue.</p>
+      <div class="btn-grid">
+        <button class="btn-green" onclick="triggerScenario('healthy')">🟢 All Zones Healthy<br><small style="font-weight:400;opacity:0.85">Score 95 · Optimal soil</small></button>
+        <button class="btn-amber" onclick="triggerScenario('dry')">🟡 Zone A Dry Soil<br><small style="font-weight:400;opacity:0.85">Soil Node A drops to 22%</small></button>
+        <button class="btn-red" onclick="triggerScenario('nitrogen')">🔴 Nitrogen Deficiency<br><small style="font-weight:400;opacity:0.85">AS7341 anomaly in Zone C</small></button>
+        <button class="btn-purple" onclick="triggerScenario('pest')">🟣 Early Pest Risk<br><small style="font-weight:400;opacity:0.85">NoIR + NIR drop in Zone D</small></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live Telemetry Log (What your Raspberry Pi will send)</h2>
+      <div class="log-box" id="log-box">Waiting for command...</div>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https://agriguard-26-default-rtdb.asia-southeast1.firebasedatabase.app/farm.json";
+    let patrolTimer = null;
+    const zoneOrder = ["A", "B", "C", "D"];
+    let zoneIndex = 0;
+    let battery = 88;
+
+    function addLog(msg) {
+      const box = document.getElementById("log-box");
+      const time = new Date().toLocaleTimeString();
+      box.innerHTML = `[${time}] ${msg}<br>` + box.innerHTML;
+    }
+
+    async function sendToFirebase(payload, label) {
+      const pill = document.getElementById("conn-pill");
+      pill.textContent = "● Sending...";
+      try {
+        const res = await fetch(DB_URL, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        pill.textContent = "● Synced";
+        addLog("SENT → " + label);
+      } catch (err) {
+        pill.textContent = "● Error";
+        addLog("ERROR → " + err.message);
+      }
+    }
+
+    function moveRover(zone) {
+      battery = battery > 20 ? battery - 1 : 95;
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      sendToFirebase({
+        rover: {
+          status: `Active · Inspecting Zone ${zone}`,
+          battery: battery,
+          lastScan: `Updated ${now}`,
+          activeZone: zone
+        }
+      }, `Rover moved to Zone ${zone} (Battery ${battery}%)`);
+    }
+
+    function togglePatrol() {
+      const btn = document.getElementById("patrol-btn");
+      if (patrolTimer) {
+        clearInterval(patrolTimer);
+        patrolTimer = null;
+        btn.textContent = "▶ Start Auto-Patrol";
+        btn.classList.remove("running");
+        addLog("Auto-patrol stopped.");
+      } else {
+        btn.textContent = "⏹ Stop Auto-Patrol";
+        btn.classList.add("running");
+        addLog("Auto-patrol started (3.5s interval)...");
+        moveRover(zoneOrder[zoneIndex]);
+        patrolTimer = setInterval(() => {
+          zoneIndex = (zoneIndex + 1) % zoneOrder.length;
+          moveRover(zoneOrder[zoneIndex]);
+        }, 3500);
+      }
+    }
+
+    function triggerScenario(type) {
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (type === "healthy") {
+        sendToFirebase({
+          healthScore: 95,
+          healthLabel: "EXCELLENT",
+          coverage: 98,
+          rover: { status: "Docked · Solar Charging", battery: 96, lastScan: `Clean scan ${now}`, activeZone: "A" },
+          zones: [
+            { id: "A", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 64, deficit: 0, note: "Optimal" },
+            { id: "B", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 61, deficit: 0, note: "Optimal" },
+            { id: "C", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 59, deficit: 0, note: "Optimal" },
+            { id: "D", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 65, deficit: 0, note: "Optimal" }
+          ],
+          disease: {
+            zone: "All Zones · Routine Check",
+            matchPercent: 94,
+            prediction: "No Disease Detected",
+            detail: "Chlorophyll absorption at 680nm and NIR reflectance at 910nm match healthy ADT 53 rice baselines.",
+            spectral: [
+              { name: "F1 – 415nm (Violet)", ref: 0.18, val: 0.17, note: "Normal", pct: 85, color: "#3b82f6" },
+              { name: "F5 – 555nm (Green)", ref: 0.38, val: 0.37, note: "Normal", pct: 92, color: "#22c55e" },
+              { name: "F8 – 680nm (Red)", ref: 0.06, val: 0.06, note: "Normal", pct: 95, color: "#22c55e" },
+              { name: "NIR – 910nm (Near-IR)", ref: 0.58, val: 0.57, note: "Normal", pct: 94, color: "#22c55e" }
+            ]
+          },
+          alerts: []
+        }, "Scenario: ALL HEALTHY (Score 95)");
+      }
+
+      if (type === "dry") {
+        sendToFirebase({
+          healthScore: 76,
+          healthLabel: "MODERATE",
+          rover: { status: "Active · Verifying Zone A", battery: 82, lastScan: `Alert ${now}`, activeZone: "A" },
+          zones: [
+            { id: "A", status: "Low Moisture", level: "amber", badgeColor: "#d97706", moisture: 22, deficit: 46, note: "Critical Low" },
+            { id: "B", status: "Good", level: "lime", badgeColor: "#7cb342", moisture: 54, deficit: 0, note: "Optimal" },
+            { id: "C", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 60, deficit: 0, note: "Optimal" },
+            { id: "D", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 63, deficit: 0, note: "Optimal" }
+          ],
+          alerts: [
+            {
+              severity: "medium",
+              title: "Low Soil Moisture — Zone A",
+              time: "Just now",
+              badge: "🔔 Notification sent",
+              body: "Wireless Soil Node A reported moisture drop to 22% (46% water deficit for tillering paddy).",
+              action: "📍 Zone A — Open irrigation channel for Span 1."
+            }
+          ]
+        }, "Scenario: ZONE A DRY SOIL (22% moisture)");
+      }
+
+      if (type === "nitrogen") {
+        sendToFirebase({
+          healthScore: 58,
+          healthLabel: "ATTENTION",
+          rover: { status: "Active · Spectral Scan Zone C", battery: 74, lastScan: `Anomaly ${now}`, activeZone: "C" },
+          zones: [
+            { id: "A", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 58, deficit: 0, note: "Optimal" },
+            { id: "B", status: "Good", level: "lime", badgeColor: "#7cb342", moisture: 50, deficit: 0, note: "Moderate" },
+            { id: "C", status: "Attention Required", level: "red", badgeColor: "#dc2626", moisture: 34, deficit: 26, note: "Low" },
+            { id: "D", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 62, deficit: 0, note: "Optimal" }
+          ],
+          disease: {
+            zone: "Zone C · Section 2",
+            matchPercent: 38,
+            prediction: "Likely Nitrogen Deficiency",
+            detail: "Elevated 680nm Red reflectance + reduced 910nm NIR paired with Soil Node C reading (34% moisture) indicates early chlorophyll stress.",
+            spectral: [
+              { name: "F1 – 415nm (Violet)", ref: 0.18, val: 0.12, note: "Below ref", pct: 35, color: "#3b82f6" },
+              { name: "F5 – 555nm (Green)", ref: 0.38, val: 0.31, note: "Below ref", pct: 62, color: "#22c55e" },
+              { name: "F8 – 680nm (Red)", ref: 0.06, val: 0.09, note: "Above ref", pct: 82, color: "#ef4444" },
+              { name: "NIR – 910nm (Near-IR)", ref: 0.58, val: 0.42, note: "Below ref", pct: 48, color: "#f59e0b" }
+            ]
+          },
+          alerts: [
+            {
+              severity: "critical",
+              title: "Crop Stress Detected — Zone C",
+              time: "Just now",
+              badge: "📞 Automated call triggered",
+              body: "NoIR camera flagged yellowing in Zone C. Close-range AS7341 scan confirmed chlorophyll drop matching Nitrogen Deficiency.",
+              action: "📍 Zone C — Inspect leaves & schedule Urea top-dressing."
+            }
+          ]
+        }, "Scenario: NITROGEN DEFICIENCY in Zone C (Score 58)");
+      }
+
+      if (type === "pest") {
+        sendToFirebase({
+          healthScore: 44,
+          healthLabel: "CRITICAL",
+          rover: { status: "Active · Holding over Zone D", battery: 69, lastScan: `Critical ${now}`, activeZone: "D" },
+          zones: [
+            { id: "A", status: "Healthy", level: "green", badgeColor: "#2e8b47", moisture: 61, deficit: 0, note: "Optimal" },
+            { id: "B", status: "Good", level: "lime", badgeColor: "#7cb342", moisture: 55, deficit: 0, note: "Optimal" },
+            { id: "C", status: "Good", level: "lime", badgeColor: "#7cb342", moisture: 52, deficit: 0, note: "Moderate" },
+            { id: "D", status: "Critical Alert", level: "red", badgeColor: "#dc2626", moisture: 60, deficit: 0, note: "Optimal" }
+          ],
+          disease: {
+            zone: "Zone D · Section 4",
+            matchPercent: 29,
+            prediction: "Early Pest / Leaf Blight Risk",
+            detail: "Sharp drop in 910nm NIR cell-structure reflectance while soil moisture remains optimal (60%), pointing to biotic stress rather than drought.",
+            spectral: [
+              { name: "F1 – 415nm (Violet)", ref: 0.18, val: 0.14, note: "Below ref", pct: 45, color: "#3b82f6" },
+              { name: "F5 – 555nm (Green)", ref: 0.38, val: 0.26, note: "Low", pct: 40, color: "#f59e0b" },
+              { name: "F8 – 680nm (Red)", ref: 0.06, val: 0.11, note: "High spike", pct: 90, color: "#ef4444" },
+              { name: "NIR – 910nm (Near-IR)", ref: 0.58, val: 0.31, note: "Severe drop", pct: 28, color: "#ef4444" }
+            ]
+          },
+          alerts: [
+            {
+              severity: "critical",
+              title: "Pest / Blight Risk — Zone D",
+              time: "Just now",
+              badge: "📞 Automated call triggered",
+              body: "AS7341 detected sharp NIR reflectance drop in Zone D despite healthy 60% soil moisture — strong indicator of early pest or leaf blight attack.",
+              action: "📍 Zone D — Immediate spot inspection required before spread."
+            }
+          ]
+        }, "Scenario: EARLY PEST RISK in Zone D (Score 44)");
+      }
+    }
+  </script>
+</body>
+</html>
